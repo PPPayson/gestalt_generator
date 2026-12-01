@@ -1,7 +1,19 @@
-from torch.utils.data import Dataset
-from src.utils import data_utils
 import numpy as np
+from torch.utils.data import Dataset
 
+from src.utils import data_utils
+
+
+class FeatureDataset(Dataset):
+    def __init__(self, features, labels):
+        self.data = features
+        self.labels = labels
+    
+    def __len__(self):
+        return len(self.labels)
+
+    def __getitem__(self, idx):
+        return self.data[idx], self.labels[idx]
 
 class IllusionDataset(Dataset):
     def __init__(
@@ -92,7 +104,7 @@ class IllusionDataset(Dataset):
                 contour_return = self.transform(contour_return.astype(np.float32))
                 pos_return = self.transform(pos_return.astype(np.float32))
                 neg_return = self.transform(neg_return.astype(np.float32))
-        return contour_return, pos_return, neg_return
+        return contour_return, pos_return, neg_return, n_points
         
 
 
