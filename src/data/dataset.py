@@ -98,7 +98,42 @@ class BinaryIllusionDataset(Dataset):
         return image, label
 
 
+class LocalIllusionDataset(Dataset):
+    """Load saved control/positive/negative triplets and inducer counts."""
+
+    def __init__(self, root="data", transform=None):
+        super().__init__()
+        self.root = Path(root)
+        self.transform = transform
+        with (self.root / "metadata.json").open(encoding="utf-8") as file:
+            self.metadata = json.load(file)
+        self.filenames = sorted(self.metadata)
+
+    def __len__(self):
+        return len(self.filenames)
+
+    def _load_image(self, condition, filename):
+        with Image.open(self.root / condition / filename) as image:
+            return np.array(image.convert("L"), dtype=np.float32) / 255.0
+
+    def __getitem__(self, index):
+        filename = self.filenames[index]
+        positive = self._load_image("positive", filename)
+        negative = self._load_image("negative", filename)
+        control = self._load_image("control", filename)
+        n_points = int(self.metadata[filename]["n_points"])
+
+        if self.transform is not None:
+            control = self.transform(control)
+            positive = self.transform(positive)
+            negative = self.transform(negative)
+
+        return control, positive, negative, n_points
+
+
 class IllusionDataset(Dataset):
+    """Generate control/positive/negative images and inducer counts."""
+
     def __init__(
         self,
         rs=(0, 0.4, 0.8, 1),
@@ -159,9 +194,9 @@ class IllusionDataset(Dataset):
         rad = combination['rad']
         mindist = combination['dist']
 
-        contour_return = None
+        control_return = None
         attempt = 0
-        while contour_return is None:
+        while control_return is None:
             attempt += 1
             if attempt > 100:
                 raise RuntimeError("Failed to load a valid sample after 100 attempts")
@@ -180,11 +215,11 @@ class IllusionDataset(Dataset):
             if neg_out is None:
                 continue
             ring = mask - data_utils.erode_mask(mask, self.contour_px) # polygon outline
-            contour_return = ring
+            control_return = out + ring
             pos_return = out
             neg_return = neg_out
             if self.transform is not None:
-                contour_return = self.transform(contour_return.astype(np.float32))
+                control_return = self.transform(control_return.astype(np.float32))
                 pos_return = self.transform(pos_return.astype(np.float32))
                 neg_return = self.transform(neg_return.astype(np.float32))
-        return contour_return, pos_return, neg_return, n_points
+        return control_return, pos_return, neg_return, n_points

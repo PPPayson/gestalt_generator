@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader, random_split
 from torchvision.datasets import ImageFolder
 from tqdm import tqdm
 
-from src.data.dataset import FeatureDataset, IllusionDataset
+from src.data.dataset import FeatureDataset, LocalIllusionDataset
 from src.models.linear_models import LinearModel
 from src.utils.eval_utils import accuracy, get_basic_transform
 
@@ -24,8 +24,8 @@ def run_feature_comparison(args):
     data_config = timm.data.resolve_model_data_config(model)
     transform = get_basic_transform(data_config)
 
-    train_dataset = IllusionDataset(transform=transform)
-    # val_dataset = IllusionDataset(transform=transform)
+    train_dataset = LocalIllusionDataset(transform=transform)
+    # val_dataset = LocalIllusionDataset(transform=transform)
 
     
     train_loader = DataLoader(train_dataset, batch_size=args.extract_batch_size, num_workers=args.num_workers, pin_memory=True, drop_last=False)
@@ -39,16 +39,16 @@ def feature_comparison(model, data_loader, device):
     all_closures = []
     with torch.inference_mode():
         for batch in data_loader:
-            contour_batch, pos_batch, neg_batch = batch
-            contour_batch = contour_batch.to(device)
+            control_batch, pos_batch, neg_batch, _ = batch
+            control_batch = control_batch.to(device)
             pos_batch = pos_batch.to(device)
             neg_batch = neg_batch.to(device)
-            contour_features = model(contour_batch)
+            control_features = model(control_batch)
             pos_features = model(pos_batch)
             neg_features = model(neg_batch) # batch, d
-            pos_contour = cosine_similarity(pos_features, contour_features)
-            neg_contour = cosine_similarity(neg_features, contour_features)
-            closure = torch.mean(pos_contour - neg_contour)
+            pos_control = cosine_similarity(pos_features, control_features)
+            neg_control = cosine_similarity(neg_features, control_features)
+            closure = torch.mean(pos_control - neg_control)
             all_closures.append(closure.item())
     return np.mean(all_closures)
 
@@ -75,7 +75,7 @@ def run_linear_probe(args):
     data_config = timm.data.resolve_model_data_config(model)
     transform = get_basic_transform(data_config)
 
-    # train_dataset = IllusionDataset(transform=transform)
+    # train_dataset = LocalIllusionDataset(transform=transform)
     train_dataset = ImageFolder("data/n_inducers", transform=transform)
     train_loader = DataLoader(train_dataset, batch_size=args.extract_batch_size, num_workers=args.num_workers, pin_memory=True, drop_last=False)
     model = model.to(device)
