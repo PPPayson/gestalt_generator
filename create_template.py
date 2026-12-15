@@ -20,6 +20,7 @@ def generate(
         neg_dir = "data/negative",
         ctrl_dir="data/control",
         n_dir = "data/n_inducers",
+        metadata_dir = "data/metadata.json",
         output_shape=(1024, 1024), 
         polygon_shape=(600, 600), 
         basedist=100,
@@ -31,7 +32,8 @@ def generate(
         contour_px=5, 
         shape_type='circle',
         seed=None,
-        repeat=10
+        repeat=10,
+        attempts=100
         ):
 
     """
@@ -58,35 +60,37 @@ def generate(
                         for rad in rads:
                             seed += 1
                             count += 1
-                            mindist = int(basedist * 3.0 / n_points)
-                            a = data_utils.get_random_points(n=n_vertices, scale=0.8, randomness=randomness, seed=seed)
-                            x, y, _ = data_utils.get_bezier_curve(a, rad=rad, edgy=edgy)
-                            x = np.int16(polygon_shape[0] * x)
-                            y = np.int16(polygon_shape[1] * y)
-                            coords = np.stack([x, y], axis=1)
-                            mask, coords = data_utils.padded_polygon_mask(coords, polygon_shape, output_shape)
-                            sampled = data_utils.sample_points(coords, n=n_points, mindist=mindist * 2.5, seed=seed)
-                            if sampled is None:
-                                continue
-                            out = data_utils.draw_shapes(sampled, mindist=mindist, shape=output_shape, shape_type=shape_type)
-                            out[mask] = 0 # carve the illusory polygon
-                            ring = mask - data_utils.erode_mask(mask, contour_px) # polygon outline
-                            neg_out = data_utils.shuffle_shapes(out, sampled, mindist=mindist,shape=(1024, 1024), shape_type=shape_type)
-                            if neg_out is None:
-                                continue
-                            fname = f"img_{str(sampled_count).zfill(5)}.png"
-                            metadata[fname] = {
-                                "randomness": randomness,
-                                "n_vertices": n_vertices,
-                                "n_points": n_points,
-                                "edgy": edgy,
-                                "rad": rad
-                                }
-                            plt.imsave(os.path.join(ctrl_dir, fname), out + ring, cmap="gray", vmin=0, vmax=1)
-                            plt.imsave(os.path.join(pos_dir, fname), out, cmap="gray", vmin=0, vmax=1)
-                            plt.imsave(os.path.join(neg_dir, fname), neg_out, cmap="gray", vmin=0, vmax=1)
-                            plt.imsave(os.path.join(n_dir, str(n_points), fname), out, cmap="gray", vmin=0, vmax=1)
-                            sampled_count += 1
+                            for _ in range(attempts):
+                                mindist = int(basedist * 3.0 / n_points)
+                                a = data_utils.get_random_points(n=n_vertices, scale=0.8, randomness=randomness, seed=seed)
+                                x, y, _ = data_utils.get_bezier_curve(a, rad=rad, edgy=edgy)
+                                x = np.int16(polygon_shape[0] * x)
+                                y = np.int16(polygon_shape[1] * y)
+                                coords = np.stack([x, y], axis=1)
+                                mask, coords = data_utils.padded_polygon_mask(coords, polygon_shape, output_shape)
+                                sampled = data_utils.sample_points(coords, n=n_points, mindist=mindist * 2.5, seed=seed)
+                                if sampled is None:
+                                    continue
+                                out = data_utils.draw_shapes(sampled, mindist=mindist, shape=output_shape, shape_type=shape_type)
+                                out[mask] = 0 # carve the illusory polygon
+                                ring = mask - data_utils.erode_mask(mask, contour_px) # polygon outline
+                                neg_out = data_utils.shuffle_shapes(out, sampled, mindist=mindist,shape=(1024, 1024), shape_type=shape_type)
+                                if neg_out is None:
+                                    continue
+                                fname = f"img_{str(sampled_count).zfill(5)}.png"
+                                metadata[fname] = {
+                                    "randomness": randomness,
+                                    "n_vertices": n_vertices,
+                                    "n_points": n_points,
+                                    "edgy": edgy,
+                                    "rad": rad
+                                    }
+                                plt.imsave(os.path.join(ctrl_dir, fname), out + ring, cmap="gray", vmin=0, vmax=1)
+                                plt.imsave(os.path.join(pos_dir, fname), out, cmap="gray", vmin=0, vmax=1)
+                                plt.imsave(os.path.join(neg_dir, fname), neg_out, cmap="gray", vmin=0, vmax=1)
+                                plt.imsave(os.path.join(n_dir, str(n_points), fname), out, cmap="gray", vmin=0, vmax=1)
+                                sampled_count += 1
+                                break
     with open(os.path.join(os.path.dirname(pos_dir), "metadata.json"), 'w') as f:
         metadata_json = json.dumps(metadata, indent=4)
         f.write(metadata_json)
