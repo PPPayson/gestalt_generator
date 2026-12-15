@@ -70,6 +70,34 @@ class VertexDataset(Dataset):
         return image, label
 
 
+class BinaryIllusionDataset(Dataset):
+    """Load positive images as class 1 and negative images as class 0."""
+
+    def __init__(self, root="data", transform=None):
+        super().__init__()
+        root = Path(root)
+        self.transform = transform
+        self.samples = []
+        for condition, label in (("positive", 1), ("negative", 0)):
+            for image_path in sorted((root / condition).glob("*.png")):
+                self.samples.append((image_path, label))
+
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, index):
+        image_path, label = self.samples[index]
+        with Image.open(image_path) as image:
+            image = np.array(image.convert("L"))
+
+        if self.transform is not None:
+            image = self.transform(image)
+        else:
+            image = torch.from_numpy(image).unsqueeze(0).float() / 255.0
+
+        return image, label
+
+
 class IllusionDataset(Dataset):
     def __init__(
         self,
