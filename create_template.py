@@ -56,6 +56,7 @@ def generate(
                 for n_points in n_ps:
                     for edgy in es:
                         for rad in rads:
+                            seed += 1
                             count += 1
                             mindist = int(basedist * 3.0 / n_points)
                             a = data_utils.get_random_points(n=n_vertices, scale=0.8, randomness=randomness, seed=seed)
@@ -81,9 +82,9 @@ def generate(
                                 "edgy": edgy,
                                 "rad": rad
                                 }
-                            # plt.imsave(os.path.join(ctrl_dir, fname), out + ring, cmap="gray", vmin=0, vmax=1)
-                            # plt.imsave(os.path.join(pos_dir, fname), out, cmap="gray", vmin=0, vmax=1)
-                            # plt.imsave(os.path.join(neg_dir, fname), neg_out, cmap="gray", vmin=0, vmax=1)
+                            plt.imsave(os.path.join(ctrl_dir, fname), out + ring, cmap="gray", vmin=0, vmax=1)
+                            plt.imsave(os.path.join(pos_dir, fname), out, cmap="gray", vmin=0, vmax=1)
+                            plt.imsave(os.path.join(neg_dir, fname), neg_out, cmap="gray", vmin=0, vmax=1)
                             plt.imsave(os.path.join(n_dir, str(n_points), fname), out, cmap="gray", vmin=0, vmax=1)
                             sampled_count += 1
     with open(os.path.join(os.path.dirname(pos_dir), "metadata.json"), 'w') as f:
@@ -93,4 +94,4 @@ def generate(
 
 
 if __name__ == "__main__":
-    generate()
+    generate(seed=0)
