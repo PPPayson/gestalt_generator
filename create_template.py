@@ -46,10 +46,6 @@ def generate(
     polygon_shape = list(polygon_shape)
     if os.path.exists(metadata_dir):
         raise FileExistsError(f"Metadata already exists: {metadata_dir}")
-    for output_dir in (pos_dir, neg_dir, ctrl_dir, n_dir):
-        for root, _, filenames in os.walk(output_dir):
-            if any(filename.lower().endswith(".png") for filename in filenames):
-                raise FileExistsError(f"Output directory already contains PNGs: {root}")
 
     os.makedirs(pos_dir, exist_ok=True)
     os.makedirs(ctrl_dir, exist_ok=True)
