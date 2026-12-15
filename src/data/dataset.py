@@ -1,4 +1,9 @@
+import json
+from pathlib import Path
+
 import numpy as np
+import torch
+from PIL import Image
 from torch.utils.data import Dataset
 
 from src.utils import data_utils
@@ -14,6 +19,56 @@ class FeatureDataset(Dataset):
 
     def __getitem__(self, idx):
         return self.data[idx], self.labels[idx]
+
+
+class VertexDataset(Dataset):
+    """Load one image condition with source polygon vertex counts as labels."""
+
+    def __init__(self, root="data", condition="positive", transform=None):
+        super().__init__()
+
+        conditions = ("positive", "negative", "control")
+        if condition not in conditions:
+            raise ValueError(f"condition must be one of {conditions}")
+
+        root = Path(root)
+        image_dir = root / condition
+        self.transform = transform
+
+        if not image_dir.is_dir():
+            raise FileNotFoundError(f"Image directory not found: {image_dir}")
+
+        with (root / "metadata.json").open(encoding="utf-8") as file:
+            metadata = json.load(file)
+
+        if not metadata:
+            raise ValueError("Metadata contains no samples")
+
+        self.samples = []
+        for filename in sorted(metadata):
+            image_path = image_dir / filename
+            if not image_path.is_file():
+                raise FileNotFoundError(f"Image not found: {image_path}")
+
+            label = int(metadata[filename]["n_vertices"])
+            self.samples.append((image_path, label))
+
+    def __len__(self):
+        return len(self.samples)
+
+    def __getitem__(self, index):
+        image_path, label = self.samples[index]
+
+        with Image.open(image_path) as image:
+            image = np.array(image.convert("L"))
+
+        if self.transform is not None:
+            image = self.transform(image)
+        else:
+            image = torch.from_numpy(image).unsqueeze(0).float() / 255.0
+
+        return image, label
+
 
 class IllusionDataset(Dataset):
     def __init__(
@@ -105,7 +160,3 @@ class IllusionDataset(Dataset):
                 pos_return = self.transform(pos_return.astype(np.float32))
                 neg_return = self.transform(neg_return.astype(np.float32))
         return contour_return, pos_return, neg_return, n_points
-        
-
-
-            
