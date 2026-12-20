@@ -13,6 +13,7 @@ data/control
 data/negative
 data/positive
 data/n_inducers
+data/silhouettes
 oscar_scripts/
 
 # NOTE: data/assets/ is TRACKED — it ships the catalog asset pack so `provider: local`/offline
