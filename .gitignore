@@ -15,3 +15,5 @@ data/positive
 data/n_inducers
 data/silhouettes
 oscar_scripts/
+
+*.out
