@@ -1,0 +1,18 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 10608325
+##  Job Name : TIMM_Closure_Eval
+##  Nodelist : gpu3006
+##      CPUs : 4
+##  Mem/Node : 40960 MB
+## Directory : /oscar/data/tserre/Users/pzhou10/gestalt_generator
+##   Job Started : Tue Dec 15 00:53:36 EST 2026
+###############################################################################
+Traceback (most recent call last):
+  File "/oscar/data/tserre/Users/pzhou10/CVM/onevision_venv/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/oscar/data/tserre/Users/pzhou10/CVM/onevision_venv/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/oscar/data/tserre/Users/pzhou10/gestalt_generator/src/eval/run_eval.py", line 17, in <module>
+    from src.utils.eval_utils import accuracy, get_basic_transform
+ImportError: cannot import name 'accuracy' from 'src.utils.eval_utils' (/oscar/data/tserre/Users/pzhou10/gestalt_generator/src/utils/eval_utils.py)
+ERROR conda.cli.main_run:execute(149): `conda run python -m src.eval.run_eval` failed. (See above for error)

@@ -1,0 +1,10 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 10607866
+##  Job Name : TIMM_Closure_Eval
+##  Nodelist : gpu3102
+##      CPUs : 4
+##  Mem/Node : 40960 MB
+## Directory : /oscar/data/tserre/Users/pzhou10/gestalt_generator
+##   Job Started : Tue Dec 15 00:38:45 EST 2026
+###############################################################################
+[2026-12-15T00:39:13.687] error: *** JOB 10607866 ON gpu3102 CANCELLED AT 2026-12-15T00:39:13 DUE to SIGNAL Terminated ***

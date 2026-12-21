@@ -1,0 +1,10 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 10601909
+##  Job Name : Data_Generate
+##  Nodelist : node1834
+##      CPUs : 4
+##  Mem/Node : 5120 MB
+## Directory : /oscar/data/tserre/Users/pzhou10/gestalt_generator
+##   Job Started : Mon Dec 14 21:12:26 EST 2026
+###############################################################################
+Generated 5760 of 5760 requested samples. Skipped 0 after exhausting retries.

@@ -1,0 +1,9 @@
+## SLURM PROLOG ###############################################################
+##    Job ID : 10922423
+##  Job Name : TIMM_Closure_Eval
+##  Nodelist : gpu3003
+##      CPUs : 4
+##  Mem/Node : 40960 MB
+## Directory : /oscar/data/tserre/Users/pzhou10/gestalt_generator
+##   Job Started : Mon Dec 21 02:04:28 EST 2026
+###############################################################################
