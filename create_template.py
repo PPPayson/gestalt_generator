@@ -27,7 +27,7 @@ def generate(
         rs=(0, 0.4, 0.8, 1), 
         n_vs=(3, 4, 5, 6, 7, 8), 
         n_ps=(3, 4, 5, 6),
-        es=(0.5, 1), 
+        es=(0.8, 1), 
         rads=(0.1, 0.2, 0.4), 
         contour_px=5, 
         shape_type='circle',
